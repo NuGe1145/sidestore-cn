@@ -5,6 +5,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-26
@@ -72,6 +75,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload" && cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP" && zip -qr SideStore-CN-unsigned.ipa Payload
           ls -lh SideStore-CN-unsigned.ipa
+
+      - name: Publish to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||             gh release create latest --repo "$GITHUB_REPOSITORY"               --title "SideStore CN 最新构建"               --notes "简体中文版 SideStore，未签名。用 NuGeStore 或 SideStore 签名安装。"
+          gh release upload latest SideStore-CN-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
+          echo "downloaded from: https://github.com/$GITHUB_REPOSITORY/releases/download/latest/SideStore-CN-unsigned.ipa"
 
       - uses: actions/upload-artifact@v4
         with:
