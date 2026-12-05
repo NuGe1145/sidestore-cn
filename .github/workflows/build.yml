@@ -16,7 +16,6 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/src"
           tar xzf src.tar.gz -C "$RUNNER_TEMP/src" --strip-components=1
-          ls "$RUNNER_TEMP/src" | head -20
           echo "SRC=$RUNNER_TEMP/src" >> "$GITHUB_ENV"
 
       - name: Submodules
@@ -25,9 +24,6 @@ jobs:
           rm -rf Dependencies/minimuxer Dependencies/SideSign
           git clone --depth 1 -b develop https://github.com/SideStore/minimuxer Dependencies/minimuxer
           git clone --depth 1 -b main https://github.com/SideStore/SideSign Dependencies/SideSign
-          ls Dependencies/minimuxer | head
-          echo "--- SideSign ---"
-          ls Dependencies/SideSign | head
 
       - name: Rust toolchain
         run: |
@@ -35,11 +31,7 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: iOS targets
-        run: |
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-
-      - name: Show Xcode
-        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
 
       - name: Build
         run: |
@@ -51,16 +43,37 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM="" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO 2>&1 | tail -150
 
-      - name: Pack IPA
+      - name: Inject zh-Hans
         run: |
           APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
           echo "app=$APP"
-          ls "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos"
+          if [ -z "$APP" ]; then echo "no .app produced"; exit 1; fi
+          mkdir -p "$APP/zh-Hans.lproj"
+          cp "$GITHUB_WORKSPACE/zh-Hans.lproj/Localizable.strings" "$APP/zh-Hans.lproj/"
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Delete :CFBundleLocalizations" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :CFBundleLocalizations array" "$APP/Info.plist"
+          $PB -c "Add :CFBundleLocalizations:0 string zh-Hans" "$APP/Info.plist"
+          $PB -c "Add :CFBundleLocalizations:1 string en" "$APP/Info.plist"
+          $PB -c "Set :CFBundleDevelopmentRegion zh-Hans" "$APP/Info.plist" 2>/dev/null || \
+            $PB -c "Add :CFBundleDevelopmentRegion string zh-Hans" "$APP/Info.plist"
+          echo "--- injected ---"
+          $PB -c "Print :CFBundleLocalizations" "$APP/Info.plist"
+          wc -l "$APP/zh-Hans.lproj/Localizable.strings"
+          for ext in "$APP"/PlugIns/*.appex; do
+            [ -d "$ext" ] || continue
+            mkdir -p "$ext/zh-Hans.lproj"
+            cp "$GITHUB_WORKSPACE/zh-Hans.lproj/Localizable.strings" "$ext/zh-Hans.lproj/"
+          done
+
+      - name: Pack IPA
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
           mkdir -p "$RUNNER_TEMP/Payload" && cp -R "$APP" "$RUNNER_TEMP/Payload/"
-          cd "$RUNNER_TEMP" && zip -qr SideStore-unsigned.ipa Payload
-          ls -lh SideStore-unsigned.ipa
+          cd "$RUNNER_TEMP" && zip -qr SideStore-CN-unsigned.ipa Payload
+          ls -lh SideStore-CN-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SideStore-unsigned
-          path: ${{ runner.temp }}/SideStore-unsigned.ipa
+          name: SideStore-CN-unsigned
+          path: ${{ runner.temp }}/SideStore-CN-unsigned.ipa
