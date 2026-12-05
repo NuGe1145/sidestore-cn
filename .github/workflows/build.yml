@@ -12,43 +12,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch source from Gitee
+      - name: Unpack source
         run: |
-          curl -fsSL --retry 3 -o /tmp/src.tgz "https://gitee.com/TeMaTou1145/siboot-mirror/raw/master/sidestore/src.tar.gz"
-          tar xzf /tmp/src.tgz --strip-components=1
-          ls
+          mkdir -p "$RUNNER_TEMP/src"
+          tar xzf src.tar.gz -C "$RUNNER_TEMP/src" --strip-components=1
+          ls "$RUNNER_TEMP/src" | head -20
+          echo "SRC=$RUNNER_TEMP/src" >> "$GITHUB_ENV"
 
       - name: Submodules
         run: |
+          cd "$SRC"
           rm -rf Dependencies/minimuxer Dependencies/SideSign
           git clone --depth 1 -b develop https://github.com/SideStore/minimuxer Dependencies/minimuxer
           git clone --depth 1 -b main https://github.com/SideStore/SideSign Dependencies/SideSign
+          ls Dependencies/minimuxer | head
+          echo "--- SideSign ---"
+          ls Dependencies/SideSign | head
 
       - name: Rust toolchain
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
-      - name: iOS target
-        run: rustup target add aarch64-apple-ios
-
-      - name: xcodebuild
+      - name: iOS targets
         run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+
+      - name: Show Xcode
+        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build
+        run: |
+          cd "$SRC"
           set -o pipefail
           xcodebuild -project AltStore.xcodeproj -scheme SideStore \
-            -configuration Release -sdk iphoneos -derivedDataPath build \
+            -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tail -120
+            CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM="" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO 2>&1 | tail -150
 
       - name: Pack IPA
         run: |
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
           echo "app=$APP"
-          mkdir -p Payload && cp -R "$APP" Payload/
-          zip -qr SideStore-unsigned.ipa Payload
+          ls "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos"
+          mkdir -p "$RUNNER_TEMP/Payload" && cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP" && zip -qr SideStore-unsigned.ipa Payload
           ls -lh SideStore-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
           name: SideStore-unsigned
-          path: SideStore-unsigned.ipa
+          path: ${{ runner.temp }}/SideStore-unsigned.ipa
