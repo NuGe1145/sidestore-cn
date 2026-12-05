@@ -1,0 +1,54 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch source from Gitee
+        run: |
+          curl -fsSL --retry 3 -o /tmp/src.tgz "https://gitee.com/TeMaTou1145/siboot-mirror/raw/master/sidestore/src.tar.gz"
+          tar xzf /tmp/src.tgz --strip-components=1
+          ls
+
+      - name: Submodules
+        run: |
+          rm -rf Dependencies/minimuxer Dependencies/SideSign
+          git clone --depth 1 -b develop https://github.com/SideStore/minimuxer Dependencies/minimuxer
+          git clone --depth 1 -b main https://github.com/SideStore/SideSign Dependencies/SideSign
+
+      - name: Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+      - name: iOS target
+        run: rustup target add aarch64-apple-ios
+
+      - name: xcodebuild
+        run: |
+          set -o pipefail
+          xcodebuild -project AltStore.xcodeproj -scheme SideStore \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tail -120
+
+      - name: Pack IPA
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "app=$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qr SideStore-unsigned.ipa Payload
+          ls -lh SideStore-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SideStore-unsigned
+          path: SideStore-unsigned.ipa
