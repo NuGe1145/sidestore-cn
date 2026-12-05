@@ -45,7 +45,7 @@ jobs:
 
       - name: Inject zh-Hans
         run: |
-          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "SideStore.app" | head -1)
           echo "app=$APP"
           if [ -z "$APP" ]; then echo "no .app produced"; exit 1; fi
           mkdir -p "$APP/zh-Hans.lproj"
@@ -68,7 +68,7 @@ jobs:
 
       - name: Pack IPA
         run: |
-          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "SideStore.app" | head -1)
           mkdir -p "$RUNNER_TEMP/Payload" && cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP" && zip -qr SideStore-CN-unsigned.ipa Payload
           ls -lh SideStore-CN-unsigned.ipa
