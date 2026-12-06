@@ -2,18 +2,18 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v0.7.0-cn10**（2026-12-06）
+当前版本：**v0.7.0-cn11**（2026-12-06）
 
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn10/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn11/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn10/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn11/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -22,7 +22,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`faf346a3b4df23cb8f5fd4cd249c5b3a2901ba04d3681346fe82b4efb08b895b`（34,775,818 字节）
+SHA256：`82c001023ec14c61cbfa146471b798ecba3c2813b4064108eeeba9c679025dd1`（34,778,811 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -49,6 +49,13 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 | 关于 | 版本、反馈问题、开源许可 |
 
 深层页面复用原版实现，只换入口。
+
+## 交互
+
+- 所有设置行、入口卡、应用行都加了 `contentShape(Rectangle())`，点任意位置都能打开，不用只点最右边的箭头
+- 开关行改成整行点击切换，`Toggle` 只负责显示
+- 配对文件选择改用 UIKit `UIDocumentPickerViewController` + `asCopy`，不再走 SwiftUI `fileImporter` 的多层 sheet
+- 声明了 `com.sidestore.pairing` UTI，可以从「文件」App 长按 → 共享 → 轻签导入
 
 ## 3 个 App 限制
 
