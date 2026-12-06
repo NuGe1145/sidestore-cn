@@ -2,7 +2,7 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v1.11**（2026-12-06）
+当前版本：**v1.12**（2026-12-06）
 
 ## 检测更新
 
@@ -15,13 +15,13 @@
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v1.11/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v1.12/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v1.11/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v1.12/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -30,7 +30,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`035d823f5f1655934c3a754270a382e764dae117423bb30ad5df2336f5fe9bb6`（34,882,868 字节）
+SHA256：`15bb7084bd2efba60483bde660f88e0f18faa252543f8e0675b76b51c47dbbf0`（34,994,897 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -40,14 +40,14 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 |---|---|
 | **应用** | 续签总览、最近到期天数、一键续签、剩余天数圆环、长按菜单、应用详情 |
 | **安装** | 从文件装 IPA、从链接安装、源列表与源内应用 |
-| **容器** | LiveContainer 安装 / 更新 / 打开、装进容器的三步说明 |
+| **容器** | LiveContainer 安装/更新、文件与链接投递 IPA、容器应用启动台 |
 | **我的** | 账号、连接、续签、数据、诊断、界面、关于 |
 
 ## 设置项
 
 | 分组 | 项目 |
 |---|---|
-| 账号与证书 | App ID 额度（已用/剩余/刷新）、证书管理、配置文件 |
+| 账号与证书 | App ID 额度（已用/剩余/明细列表）、证书管理、配置文件 |
 | 连接 | 配对文件、测试连接、无线生成配对文件、连接配置、网络发现、本机 Anisette、Anisette 服务器、Anisette 客户端配置、重置 adi.pb、SideJITServer |
 | 续签 | 到期阈值（1/2/3/7 天）、失败重试（0/1/2 次）、后台续签、禁用空闲超时 |
 | 应用数量 | 解除 3 个 App 限制、本地上限 3→10、`validatedByFreeProfile` 标记检测、原理说明 |
@@ -128,7 +128,24 @@ Apple 收紧的是漏洞入口（SparseRestore 在 18.1 beta 5 后受限，DarkS
 
 ## 容器
 
-「容器」页负责 LiveContainer 的下载、签名安装与启动，共用证书和配对文件。容器内应用的签名注入由 LiveContainer 自己完成。
+「容器」页是 LiveContainer 的调度台，共用同一张证书与配对文件。
+
+- 安装 / 更新：从官方 Release 下载未签名 IPA，用当前证书签名
+- 从文件装进容器：选本地 IPA，走系统分享面板交给 LiveContainer 导入
+- 从链接装进容器：`livecontainer://install?url=` 直接调起容器安装，需要 3.3.0+
+- 容器应用启动台：登记 bundle id 后一键启动，支持长按复制、移除
+
+**为什么不能内嵌**：LiveContainer 要把 guest app 的 Mach-O 从 `MH_EXECUTE` 补丁成 `MH_DYLIB`，`dlopen` 加载，再用 dyld hook 替换 `NSBundle.mainBundle` 与 `_NSGetExecutablePath`，并依赖 `get-task-allow` 签名。这些能力宿主 App 拿不到，也无法代签。轻签做的是调度，不是内嵌。
+
+## App ID 额度
+
+**我的 → 账号与证书 → App ID 额度**
+
+- 顶部显示已用 / 10、剩余、进度条
+- 列表显示每个已注册 App ID 的名称、bundle id、到期天数，本机已装的标「本机」
+- 进入页面自动同步，右上角可手动刷新
+- 成功后缓存到本地，切换标签或页面重建都不会丢
+- 每次切到「我的」标签会静默同步一次（40 秒节流）
 
 ## 主要文件
 
@@ -138,7 +155,9 @@ Apple 收紧的是漏洞入口（SparseRestore 在 18.1 beta 5 后受限，DarkS
 | `SideStore/CN/CNRootView.swift` | 根视图、Tab、任务浮层、UI 替换入口 |
 | `SideStore/CN/CNAppsView.swift` | 应用列表与详情 |
 | `SideStore/CN/CNInstallView.swift` | IPA / 链接 / 源安装 |
-| `SideStore/CN/CNContainersView.swift` | LiveContainer 入口 |
+| `SideStore/CN/CNContainersView.swift` | LiveContainer 安装、投递与启动台 |
+| `SideStore/CN/CNAppIDListView.swift` | App ID 额度明细 |
+| `SideStore/CN/CNUpdate.swift` | 检测更新 |
 | `SideStore/CN/CNSettingsView.swift` | 设置中心与实时日志 |
 | `SideStore/CN/CNPairingView.swift` | 配对导入界面 |
 | `SideStore/CN/CNModels.swift` | 数据桥接与配对解析器 |
