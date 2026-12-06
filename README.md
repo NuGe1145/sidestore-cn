@@ -2,18 +2,18 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v0.7.0-cn12**（2026-12-06）
+当前版本：**v0.7.0-cn13**（2026-12-06）
 
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn12/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn13/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn12/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn13/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -22,7 +22,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`d5365d3cfd31603620b5713a8a536e203036807f9bb42b37d2c4bee708cfa752`（34,784,235 字节）
+SHA256：`b21e38db3a3f78d7ed6cae8ace8df06bf9aac8148d326e2c821b185aba6c1597`（34,823,281 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -40,11 +40,11 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 | 分组 | 项目 |
 |---|---|
 | 账号与证书 | 证书管理、配置文件 |
-| 连接 | 配对文件、测试连接、连接配置、网络发现、Anisette 服务器、SideJITServer |
+| 连接 | 配对文件、测试连接、无线生成配对文件、连接配置、网络发现、本机 Anisette、Anisette 服务器、Anisette 客户端配置、重置 adi.pb、SideJITServer |
 | 续签 | 到期阈值（1/2/3/7 天）、失败重试（0/1/2 次）、后台续签、禁用空闲超时 |
 | 应用数量 | 解除 3 个 App 限制、本地上限 3→10、`validatedByFreeProfile` 标记检测、原理说明 |
 | 安装与数据 | 开发者门户服务、备份与恢复、清理缓存、存储空间 |
-| 诊断 | 实时日志、错误日志、健康检查、开发者选项、实验特性、经典自定义 |
+| 诊断 | 报错排查、实时日志、错误日志、健康检查、开发者选项、实验特性、经典自定义 |
 | 界面 | 界面语言（跟随系统 / 简体中文 / English） |
 | 关于 | 版本、反馈问题、开源许可 |
 
@@ -56,6 +56,23 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 - 开关行改成整行点击切换，`Toggle` 只负责显示
 - 配对文件选择改用 UIKit `UIDocumentPickerViewController` + `asCopy`，不再走 SwiftUI `fileImporter` 的多层 sheet
 - 声明了 `com.sidestore.pairing` UTI，可以从「文件」App 长按 → 共享 → 轻签导入
+
+## 报错排查
+
+**我的 → 诊断 → 报错排查**，按参考视频整理，步骤与视频一致：
+
+| 错误 | 处理 |
+|---|---|
+| 503 / 401 / -45063 / -80045 | 关闭 On-Device Anisette → 换 Anisette 服务器 → 核对客户端配置 → 重置 adi.pb → 重登 |
+| 22410 | 解决完 503 后出现就直接 Reset adi.pb，然后重登 |
+| 23782 | Anisette 客户端配置 → 先拉取保存 → Client Info 版本号改 26.6、构建号改 25F84 → 保存重登 |
+| Connection reset (code 54) | 确认 LocalDevVPN → 替换配对文件 → 刷新 |
+| Unable to connect to device | 重启手机 → 检查 LocalDevVPN → 重新配对 |
+| incorrect format | 更新 SideStore / LCSS 二合一 |
+
+参考视频：【iOS】LiveContainer/SideStore 登录/续签常见问题/报错解决方法
+UP 主：VenenoSix24 · 9P
+https://www.bilibili.com/video/BV1vByeznE5u
 
 ## 登录与 Anisette
 
