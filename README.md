@@ -2,18 +2,26 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v0.7.0-cn14**（2026-12-06）
+当前版本：**v1.11**（2026-12-06）
+
+## 检测更新
+
+「我的 → 关于 → 检测更新」会读取本仓库的 GitHub 正式版本，按版本号逐段比较。
+
+- 显示当前版本、线上最新版本、发布日期
+- 有新版本时列出更新说明，并提供下载按钮（走 `gh-proxy` 镜像）与 Release 页面入口
+- 也可一键复制下载链接；只读公开信息，不上传任何数据
 
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn14/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v1.11/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn14/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v1.11/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -22,7 +30,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`b72a48707f7c2b225cafc5e199c432c1c08e046eaa0d3dcdd04fca9e0c775ada`（34,828,101 字节）
+SHA256：`035d823f5f1655934c3a754270a382e764dae117423bb30ad5df2336f5fe9bb6`（34,882,868 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -46,7 +54,7 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 | 安装与数据 | 开发者门户服务、备份与恢复、清理缓存、存储空间 |
 | 诊断 | 报错排查、实时日志、错误日志、健康检查、开发者选项、实验特性、经典自定义 |
 | 界面 | 界面语言（跟随系统 / 简体中文 / English） |
-| 关于 | 版本、反馈问题、开源许可 |
+| 关于 | 检测更新（GitHub 正式版比对）、反馈问题、开源许可 |
 
 深层页面复用原版实现，只换入口。
 
