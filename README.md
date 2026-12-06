@@ -2,18 +2,18 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v0.7.0-cn13**（2026-12-06）
+当前版本：**v0.7.0-cn14**（2026-12-06）
 
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn13/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn14/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn13/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn14/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -22,7 +22,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`b21e38db3a3f78d7ed6cae8ace8df06bf9aac8148d326e2c821b185aba6c1597`（34,823,281 字节）
+SHA256：`b72a48707f7c2b225cafc5e199c432c1c08e046eaa0d3dcdd04fca9e0c775ada`（34,828,101 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -39,7 +39,7 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
 | 分组 | 项目 |
 |---|---|
-| 账号与证书 | 证书管理、配置文件 |
+| 账号与证书 | App ID 额度（已用/剩余/刷新）、证书管理、配置文件 |
 | 连接 | 配对文件、测试连接、无线生成配对文件、连接配置、网络发现、本机 Anisette、Anisette 服务器、Anisette 客户端配置、重置 adi.pb、SideJITServer |
 | 续签 | 到期阈值（1/2/3/7 天）、失败重试（0/1/2 次）、后台续签、禁用空闲超时 |
 | 应用数量 | 解除 3 个 App 限制、本地上限 3→10、`validatedByFreeProfile` 标记检测、原理说明 |
