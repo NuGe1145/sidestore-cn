@@ -66,6 +66,7 @@ jobs:
             $PB -c "Add :CFBundleDevelopmentRegion string zh-Hans" "$APP/Info.plist"
           echo "--- injected ---"
           $PB -c "Print :CFBundleLocalizations" "$APP/Info.plist"
+          $PB -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
           wc -l "$APP/zh-Hans.lproj/Localizable.strings"
           for ext in "$APP"/PlugIns/*.appex; do
             [ -d "$ext" ] || continue
@@ -85,9 +86,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP"
-          gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||             gh release create latest --repo "$GITHUB_REPOSITORY"               --title "SideStore CN 最新构建"               --notes "简体中文版 SideStore，未签名。用 NuGeStore 或 SideStore 签名安装。"
-          gh release upload latest SideStore-CN-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
-          echo "downloaded from: https://github.com/$GITHUB_REPOSITORY/releases/download/latest/SideStore-CN-unsigned.ipa"
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "SideStore.app" | head -1)
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          TAG="v$VERSION"
+          echo "publishing $TAG"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "轻签 $VERSION" \
+              --notes "简体中文侧载平台，未签名 IPA。用自签证书或轻签自身签名安装。"
+          gh release upload "$TAG" SideStore-CN-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
+          echo "downloaded from: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/SideStore-CN-unsigned.ipa"
 
       - uses: actions/upload-artifact@v4
         with:
