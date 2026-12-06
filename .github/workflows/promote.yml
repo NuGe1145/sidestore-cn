@@ -1,0 +1,28 @@
+name: promote-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to receive the latest IPA"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download latest asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh release download latest --repo "$GITHUB_REPOSITORY" --pattern SideStore-CN-unsigned.ipa --dir out
+          ls -lh out
+      - name: Upload to target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.tag }}" out/SideStore-CN-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
