@@ -2,18 +2,18 @@
 
 简体中文 iOS 侧载平台，基于 [SideStore](https://github.com/SideStore/SideStore) 0.7.0。UI 用 SwiftUI 从零重写，配对、签名、安装、续签复用原内核。适配 **iOS 26 / 27**。
 
-当前版本：**v0.7.0-cn9**（2026-12-06）
+当前版本：**v0.7.0-cn10**（2026-12-06）
 
 ## 下载
 
 ```
-https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn9/SideStore-CN-unsigned.ipa
+https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn10/SideStore-CN-unsigned.ipa
 ```
 
 大陆镜像：
 
 ```
-https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn9/SideStore-CN-unsigned.ipa
+https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/v0.7.0-cn10/SideStore-CN-unsigned.ipa
 ```
 
 滚动更新：
@@ -22,7 +22,7 @@ https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/
 https://gh-proxy.com/https://github.com/NuGe1145/sidestore-cn/releases/download/latest/SideStore-CN-unsigned.ipa
 ```
 
-SHA256：`ad9e884601d1053932864810fff4981b3c6362b5ccbf0042a51a6cc96a3efb59`（34,745,098 字节）
+SHA256：`faf346a3b4df23cb8f5fd4cd249c5b3a2901ba04d3681346fe82b4efb08b895b`（34,775,818 字节）
 
 Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 
@@ -42,12 +42,26 @@ Bundle ID 仍是 `com.SideStore.SideStore`，旧版可直接覆盖安装。
 | 账号与证书 | 证书管理、配置文件 |
 | 连接 | 配对文件、测试连接、连接配置、网络发现、Anisette 服务器、SideJITServer |
 | 续签 | 到期阈值（1/2/3/7 天）、失败重试（0/1/2 次）、后台续签、禁用空闲超时 |
+| 应用数量 | 解除 3 个 App 限制、本地上限 3→10、`validatedByFreeProfile` 标记检测、原理说明 |
 | 安装与数据 | 开发者门户服务、备份与恢复、清理缓存、存储空间 |
 | 诊断 | 实时日志、错误日志、健康检查、开发者选项、实验特性、经典自定义 |
 | 界面 | 界面语言（跟随系统 / 简体中文 / English） |
 | 关于 | 版本、反馈问题、开源许可 |
 
 深层页面复用原版实现，只换入口。
+
+## 3 个 App 限制
+
+iOS 的 `installd` 通过 App 包上的扩展属性 `com.apple.installd.validatedByFreeProfile` 判断是否计入免费额度。免费证书签名的 App 都带这枚标记；第三方工具删除它之后，系统就不再计数。
+
+- **lara**：DarkSword 内核漏洞，iOS 17.0–18.7.1 / 26.0–26.0.1，直接删除 xattr
+- **SparseBox**：SparseRestore，覆盖 xattr 值，每装或更新 3 个 App 要重跑
+
+Apple 收紧的是漏洞入口（SparseRestore 在 18.1 beta 5 后受限，DarkSword 在 26.1 起不可用），**xattr 计数规则本身没有移除**。
+
+「我的 → 应用数量」里的开关只做一件事：SideStore 本地按 10 个计算，不再用 3 拦你。它不删除 xattr，也不能让系统放行。旁边的「标记」是对 SideStore 自身 bundle 的真实 `getxattr` 检测，用工具处理后能看到状态变化。
+
+> SideStore 不包含任何漏洞利用代码。iOS 27 目前没有公开的 xattr 删除工具，开关可以打开，但装第 4 个仍会被系统拒绝。
 
 ## 配对文件导入
 
@@ -112,6 +126,7 @@ tar xzf src.tar.gz
 - iOS 27 登录可能报 `-80045` 或 anisette 401，换 Anisette 服务器重试
 - 免费 Apple ID 拿不到 App Group，小组件与备份受限，主 App 已做沙盒降级
 - 界面语言切换后需从后台划掉 App 重开
+- iOS 27 暂无公开的 xattr 删除工具，3 App 绕过等新工具
 - 「添加到 Siri」「解除 3 个 App 限制」未放入新设置页：前者依赖旧 Intent 流程，后者在 iOS 26 已失效
 
 ## 许可
