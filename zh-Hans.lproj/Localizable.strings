@@ -1484,3 +1484,23 @@
 "v0.6.0 • Installed" = "v0.6.0 • 已安装";
 "“%@” Blocked" = "“%@”被阻止";
 "“%@” could not be added to SideStore." = "“%@”无法添加到 SideStore。";
+
+"ANISETTE" = "ANISETTE 配置";
+"Account malformed." = "账号数据异常。";
+"Account not found or missing credentials." = "找不到账号，或缺少登录凭据。";
+"Background keepalive service stopped." = "后台保活服务已停止。";
+"Base wait time after turning off data (seconds, ≥ 0)" = "关闭数据后的基础等待时间（秒，≥ 0）";
+"Base wait time after turning on data (seconds, ≥ 0)" = "开启数据后的基础等待时间（秒，≥ 0）";
+"Checksum (SHA-256) Check" = "校验和（SHA-256）检查";
+"EMProxy (WireGuard) Server" = "EMProxy（WireGuard）服务器";
+"EMProxy loopback server is running." = "EMProxy 回环服务器正在运行。";
+"EMProxy loopback server stopped." = "EMProxy 回环服务器已停止。";
+"Enable background service in User Customizations." = "请在「用户自定义」里开启后台服务。";
+"MINIMUXER" = "MINIMUXER 后端";
+"Nothing to rotate." = "没有需要轮转的日志。";
+"Prefer IPA (speed) vs App (storage) efficiency" = "优先 IPA（速度）或 App（存储）效率";
+"SIDESIGN" = "SIDESIGN 配置";
+"Top Shelf" = "顶部推荐";
+"Triggered Top Shelf refresh." = "已触发「顶部推荐」刷新。";
+"Triggered timeline refresh for all widgets." = "已触发所有小组件的时间线刷新。";
+"Unable to locate SideStore.conf in bundle resources." = "在应用资源里找不到 SideStore.conf。";
